@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>船员心理健康监测系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>🚢 船员心理健康监测系统</h1>
+            <div class="header-status">
+                <span id="connection-status" class="status-dot disconnected"></span>
+                <span id="connection-text">未连接</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard">
+            <div class="left-panel">
+                <div class="card video-card">
+                    <div class="card-header">
+                        <h2>📹 实时视频监测</h2>
+                        <div class="camera-controls">
+                            <button id="btn-start" class="btn btn-primary" onclick="startCamera()">开启摄像头</button>
+                            <button id="btn-stop" class="btn btn-danger" onclick="stopCamera()" disabled>关闭摄像头</button>
+                        </div>
+                    </div>
+                    <div class="video-container">
+                        <img id="video-feed" src="" alt="视频画面" style="display:none;">
+                        <div id="video-placeholder" class="placeholder">
+                            <p>📷 点击"开启摄像头"开始监测</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💬 语言分析输入</h2>
+                    </div>
+                    <div class="text-input-area">
+                        <textarea id="text-input" placeholder="输入船员语言内容进行分析..." rows="3"></textarea>
+                        <button class="btn btn-primary" onclick="analyzeText()">分析语言</button>
+                    </div>
+                    <div id="speech-result" class="analysis-result" style="display:none;">
+                        <p><strong>语言心理状态：</strong><span id="speech-psychology"></span></p>
+                        <p><strong>置信度：</strong><span id="speech-confidence"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📊 情绪分析面板</h2>
+                    </div>
+                    <div class="emotion-panel">
+                        <div class="primary-emotion">
+                            <div class="emotion-label" id="primary-emotion-label">等待检测</div>
+                            <div class="emotion-value" id="primary-emotion-value">--</div>
+                            <div class="emotion-confidence" id="primary-emotion-confidence"></div>
+                        </div>
+                        <div class="emotion-breakdown">
+                            <div class="emotion-item">
+                                <span class="emotion-source">面部</span>
+                                <span class="emotion-result" id="face-emotion">--</span>
+                                <div class="progress-bar"><div class="progress-fill" id="face-progress" style="width:0%"></div></div>
+                            </div>
+                            <div class="emotion-item">
+                                <span class="emotion-source">姿态</span>
+                                <span class="emotion-result" id="pose-emotion">--</span>
+                                <div class="progress-bar"><div class="progress-fill" id="pose-progress" style="width:0%"></div></div>
+                            </div>
+                            <div class="emotion-item">
+                                <span class="emotion-source">语言</span>
+                                <span class="emotion-result" id="speech-emotion">--</span>
+                                <div class="progress-bar"><div class="progress-fill" id="speech-progress" style="width:0%"></div></div>
+                            </div>
+                        </div>
+                        <div class="emotion-scores" id="emotion-scores">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>⚠️ 预警状态</h2>
+                    </div>
+                    <div class="warning-panel">
+                        <div class="warning-level" id="warning-level">
+                            <div class="level-indicator" id="level-indicator">
+                                <span class="level-number" id="level-number">0</span>
+                                <span class="level-text" id="level-text">正常</span>
+                            </div>
+                            <div class="level-bar">
+                                <div class="level-segment" data-level="1"><span>1级</span></div>
+                                <div class="level-segment" data-level="2"><span>2级</span></div>
+                                <div class="level-segment" data-level="3"><span>3级</span></div>
+                                <div class="level-segment" data-level="4"><span>4级</span></div>
+                            </div>
+                        </div>
+                        <div class="warning-details">
+                            <p><strong>持续时间：</strong><span id="warning-duration">--</span></p>
+                            <p><strong>检测信号：</strong><span id="warning-signals">--</span></p>
+                            <p><strong>干预措施：</strong><span id="warning-intervention">--</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💡 干预建议</h2>
+                    </div>
+                    <div class="suggestion-panel" id="suggestion-panel">
+                        <p class="suggestion-message" id="suggestion-message">等待检测结果...</p>
+                        <div id="suggestion-details" style="display:none;">
+                            <div class="suggestion-section" id="scripts-section" style="display:none;">
+                                <h3>🗣️ 疏导话术</h3>
+                                <ul id="suggestion-scripts"></ul>
+                            </div>
+                            <div class="suggestion-section" id="actions-section" style="display:none;">
+                                <h3>🤝 行动建议</h3>
+                                <ul id="suggestion-actions"></ul>
+                            </div>
+                            <div class="suggestion-section" id="self-reg-section" style="display:none;">
+                                <h3>🧘 自我调节</h3>
+                                <ul id="suggestion-self-reg"></ul>
+                            </div>
+                            <div class="suggestion-section" id="crisis-section" style="display:none;">
+                                <h3>🚨 危机干预步骤</h3>
+                                <ol id="suggestion-crisis"></ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-card">
+            <div class="card-header">
+                <h2>📋 检测历史记录</h2>
+                <button class="btn btn-small" onclick="loadHistory()">刷新</button>
+            </div>
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>面部情绪</th>
+                            <th>姿态心理</th>
+                            <th>综合状态</th>
+                            <th>预警级别</th>
+                            <th>建议</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="6" class="empty-row">暂无记录</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
